@@ -484,6 +484,28 @@ test.describe("tabs", () => {
 });
 
 test.describe("forms", () => {
+  test("a textarea grows as you type, then scrolls at its maximum height", async ({
+    page
+  }) => {
+    await page.goto("/");
+    await page.getByRole("grid").first().waitFor();
+    const message = page.getByRole("textbox", { name: "Message", exact: true });
+    const height = async () => (await message.boundingBox())?.height ?? 0;
+    const lines = (count: number) =>
+      Array.from({ length: count }, (_, line) => `Line ${line + 1}`).join("\n");
+
+    const empty = await height();
+    await message.fill(lines(6));
+    await expect.poll(height).toBeGreaterThan(empty);
+
+    // Far past max-h-80 (320px): it stops growing and scrolls instead
+    await message.fill(lines(40));
+    await expect.poll(height).toBe(320);
+    expect(
+      await message.evaluate((element) => element.scrollHeight > element.clientHeight)
+    ).toBe(true);
+  });
+
   // Focus has no outer ring: a 1px inset ring doubles the border inside the field
   async function focusStyle(input: Locator) {
     const read = () =>
