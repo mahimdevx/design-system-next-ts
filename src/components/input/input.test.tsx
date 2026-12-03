@@ -17,6 +17,12 @@ describe("Input", () => {
     expect(input).toHaveAttribute("name", "q");
   });
 
+  test("without a type it renders type=text, so [type=text] selectors match it", () => {
+    render(<Input aria-label="City" />);
+
+    expect(screen.getByRole("textbox", { name: "City" })).toHaveAttribute("type", "text");
+  });
+
   test("a number field is a spin button that keeps its range", () => {
     render(<Input aria-label="Quantity" type="number" min={1} max={10} step={1} />);
 

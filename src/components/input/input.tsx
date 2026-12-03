@@ -20,7 +20,10 @@ export const inputTypes = [
 // size is the look (sm-xl, like Button), not the native character-width attribute
 type InputProps = Omit<ComponentProps<"input">, "size" | "type"> &
   VariantProps<typeof inputVariants> & {
-    /** The kind of value: picks the phone keyboard and autofill. Defaults to `text`. */
+    /**
+     * The kind of value: picks the phone keyboard and autofill. Defaults to `text`, written
+     * out (like Button's type) so [type="text"] selectors match every field.
+     */
     type?: (typeof inputTypes)[number];
   };
 
@@ -28,12 +31,15 @@ type InputProps = Omit<ComponentProps<"input">, "size" | "type"> &
  * A plain <input> with the system's look. It needs a name: a Label (htmlFor + id) or
  * aria-label. For a label, help text and an error wired up for you, use TextField.
  */
-export function Input({ size = "base", className, ...props }: InputProps) {
+export function Input({ type = "text", size = "base", className, ...props }: InputProps) {
+  const inputClasses = inputVariants({ size, className });
+
   return (
     <input
+      type={type}
       data-slot="input"
       data-size={size}
-      className={inputVariants({ size, className })}
+      className={inputClasses}
       {...props}
     />
   );
