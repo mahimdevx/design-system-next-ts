@@ -73,6 +73,7 @@ import { Stack } from "@components/stack";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/tabs";
 import { Text } from "@components/text";
 import { TextField } from "@components/text-field";
+import { TextareaField } from "@components/textarea-field";
 import { ThemeToggle } from "@components/theme-toggle";
 import {
   Tooltip,
@@ -963,6 +964,31 @@ export default function FoundationsPage() {
               <Label htmlFor="promo-code">Promo code</Label>
               <Input id="promo-code" name="promo" autoComplete="off" />
             </Stack>
+
+            <Heading as="h3" size="h5">
+              Textarea
+            </Heading>
+            {/* Grows as you type, then scrolls; drag the corner to resize */}
+            <Grid minItemWidth="16rem" gap="6">
+              <TextareaField
+                label="Message"
+                name="message"
+                maxLength={500}
+                description="Up to 500 characters. The box grows as you type."
+              />
+              <TextareaField
+                label="Feedback"
+                name="feedback"
+                defaultValue="ok"
+                error="Tell us a little more: at least 20 characters"
+              />
+              <TextareaField
+                label="Notes"
+                name="notes"
+                defaultValue="Read only for now."
+                disabled
+              />
+            </Grid>
           </Stack>
         </Section>
 
