@@ -18,7 +18,8 @@ export const checkboxVariants = tv({
     ],
     // Shown by the input's state (peer), so the input stays a plain native checkbox
     check: [
-      "hidden text-primary-foreground [--icon-size:0.75rem] peer-checked:block",
+      // Not while indeterminate: setting indeterminate does not clear checked
+      "hidden text-primary-foreground [--icon-size:0.75rem] peer-[:checked:not(:indeterminate)]:block",
       "peer-disabled:opacity-50 forced-colors:text-[HighlightText]"
     ],
     // indeterminate is set from JavaScript (input.indeterminate = true), e.g. "select all"

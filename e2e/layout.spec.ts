@@ -628,3 +628,19 @@ test.describe("checkbox, radio and switch", () => {
     expect(await fill("Wi-Fi", "switch")).not.toBe(await fill("Airplane mode", "switch"));
   });
 });
+
+test("a checked checkbox set to indeterminate shows only the dash", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("grid").first().waitFor();
+  const orders = page.getByRole("checkbox", { name: "Orders" });
+  await expect(orders).toBeChecked();
+
+  // A "select all" sets indeterminate from JavaScript; checked stays true
+  await orders.evaluate((element: HTMLInputElement) => {
+    element.indeterminate = true;
+  });
+
+  const marks = orders.locator("xpath=following-sibling::*[name()='svg']");
+  await expect(marks.filter({ visible: true })).toHaveCount(1);
+  await expect(marks.nth(1)).toBeVisible();
+});
