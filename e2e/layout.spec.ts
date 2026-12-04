@@ -484,6 +484,46 @@ test.describe("tabs", () => {
 });
 
 test.describe("forms", () => {
+  // Each Textarea size uses its Input size's side padding and text size, and puts its first
+  // line where the Input's text sits, so a column of fields lines up
+  for (const width of [1280, 360]) {
+    test(`textarea text lines up with input text at every size (${width}px)`, async ({
+      page
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      await page.getByRole("grid").first().waitFor();
+
+      for (const size of ["sm", "base", "lg", "xl"]) {
+        const input = page.getByRole("searchbox", { name: `Search, ${size} size` });
+        const textarea = page.getByRole("textbox", { name: `Note, ${size} size` });
+        const field = await input.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return {
+            padding: style.paddingLeft,
+            font: style.fontSize,
+            center: element.getBoundingClientRect().height / 2
+          };
+        });
+        const area = await textarea.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return {
+            padding: style.paddingLeft,
+            font: style.fontSize,
+            center:
+              parseFloat(style.borderTopWidth) +
+              parseFloat(style.paddingTop) +
+              parseFloat(style.lineHeight) / 2
+          };
+        });
+
+        expect(area.padding, size).toBe(field.padding);
+        expect(area.font, size).toBe(field.font);
+        expect(area.center, size).toBeCloseTo(field.center, 0);
+      }
+    });
+  }
+
   test("a textarea grows as you type, then scrolls at its maximum height", async ({
     page
   }) => {

@@ -978,20 +978,28 @@ export default function FoundationsPage() {
             <Heading as="h3" size="h5">
               Sizes
             </Heading>
-            {/* Inputs and buttons share heights, so a field and its button line up */}
-            <Stack gap="3">
+            {/* Inputs and buttons share heights, so a field and its button line up; a
+                textarea of the same size starts its text where the input's text sits */}
+            <Stack gap="6">
               {inputSizes.map((size) => (
-                <Stack key={size} direction="row" gap="2" className="max-w-md">
-                  <Input
+                <Stack key={size} gap="2" className="max-w-md">
+                  <Stack direction="row" gap="2">
+                    <Input
+                      size={size}
+                      type="search"
+                      aria-label={`Search, ${size} size`}
+                      placeholder="Search"
+                    />
+                    {/* The name starts with the visible text (WCAG 2.5.3) and tells the buttons apart */}
+                    <Button size={size} aria-label={`Go, ${size} size`}>
+                      Go
+                    </Button>
+                  </Stack>
+                  <Textarea
                     size={size}
-                    type="search"
-                    aria-label={`Search, ${size} size`}
-                    placeholder="Search"
+                    aria-label={`Note, ${size} size`}
+                    placeholder="Note"
                   />
-                  {/* The name starts with the visible text (WCAG 2.5.3) and tells the buttons apart */}
-                  <Button size={size} aria-label={`Go, ${size} size`}>
-                    Go
-                  </Button>
                 </Stack>
               ))}
             </Stack>

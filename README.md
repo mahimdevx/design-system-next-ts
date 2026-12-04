@@ -38,7 +38,7 @@ built with Tailwind CSS v4 and Radix UI.
 | `Toaster`, `toast()`           | Brief notices (sonner): `<Toaster />` once in the layout, `toast()` from anywhere  |
 | `Tabs`                         | Panels shown one at a time (Radix): pill or line look, horizontal or vertical      |
 | `Label`, `Input`               | Form fields: text-entry `type`s only, 4 sizes that match Button heights            |
-| `Textarea`                     | Multi-line text with Input's look; grows as you type, then scrolls                 |
+| `Textarea`                     | Multi-line text with Input's look and sizes; grows as you type, then scrolls       |
 | `Icon`                         | Lucide or custom SVG icons; decorative by default, labelled with `aria-label`      |
 | `Heading`                      | Headings: `as` sets the level (h1–h6), `size` the look                             |
 | `Text`                         | Running text: lead, p, small, caption, overline, label                             |
