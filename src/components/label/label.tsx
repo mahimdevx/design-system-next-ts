@@ -6,7 +6,7 @@ import { labelVariants } from "./label.styles";
 
 /*
  * Names a form control: point htmlFor at the control's id, or wrap the control. Radix's
- * label keeps a double-click from selecting the label text. TextField wires it for you.
+ * label keeps a double-click from selecting the label text.
  */
 export function Label({
   className,

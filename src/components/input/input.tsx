@@ -29,7 +29,8 @@ type InputProps = Omit<ComponentProps<"input">, "size" | "type"> &
 
 /*
  * A plain <input> with the system's look. It needs a name: a Label (htmlFor + id) or
- * aria-label. For a label, help text and an error wired up for you, use TextField.
+ * aria-label. Link help text or an error with aria-describedby, and set aria-invalid
+ * when the value is wrong.
  */
 export function Input({ type = "text", size = "base", className, ...props }: InputProps) {
   const inputClasses = inputVariants({ size, className });

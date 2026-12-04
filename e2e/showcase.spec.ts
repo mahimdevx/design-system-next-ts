@@ -28,3 +28,25 @@ test("in-page navigation links move to their section", async ({ page }) => {
   await expect(page).toHaveURL(/#buttons$/);
   await expect(page.getByRole("heading", { level: 2, name: "Buttons" })).toBeInViewport();
 });
+
+// axe dropped its duplicate-id rules, but a repeated id still breaks htmlFor and
+// aria-describedby: a label then names the wrong field
+for (const path of [
+  "/",
+  "/demo",
+  "/demo/portfolio",
+  "/demo/store",
+  "/demo/cards"
+] as const) {
+  test(`ids are unique on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await page.locator("main").waitFor();
+
+    const ids = await page
+      .locator("[id]")
+      .evaluateAll((elements) => elements.map((element) => element.id));
+    const repeated = ids.filter((id, index) => ids.indexOf(id) !== index);
+
+    expect(repeated).toEqual([]);
+  });
+}

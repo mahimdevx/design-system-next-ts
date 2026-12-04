@@ -72,8 +72,7 @@ import { Section } from "@components/section";
 import { Stack } from "@components/stack";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/tabs";
 import { Text } from "@components/text";
-import { TextField } from "@components/text-field";
-import { TextareaField } from "@components/textarea-field";
+import { Textarea } from "@components/textarea";
 import { ThemeToggle } from "@components/theme-toggle";
 import {
   Tooltip,
@@ -197,53 +196,55 @@ const tooltipSides = ["top", "right", "bottom", "left"] as const;
 
 const inputSizes = ["sm", "base", "lg", "xl"] as const;
 
-// One sample per input type, each with its own type and the attributes that type takes.
-// Keyed by inputTypes, so a new type fails the typecheck here until it gets a sample
+// One sample per input type: its Input props plus a label and a hint. Keyed by inputTypes,
+// so a new type fails the typecheck here until it gets a sample
 const inputTypeSamples: {
-  [Type in (typeof inputTypes)[number]]: ComponentProps<typeof TextField> & {
+  [Type in (typeof inputTypes)[number]]: ComponentProps<typeof Input> & {
     type: Type;
+    label: string;
+    hint: string;
   };
 } = {
   text: {
     type: "text",
     label: "Full name",
-    description: "Any characters.",
+    hint: "Any characters.",
     autoComplete: "name"
   },
   email: {
     type: "email",
     label: "Work email",
-    description: "Email keyboard on phones; checks for an @ on submit.",
+    hint: "Email keyboard on phones; checks for an @ on submit.",
     autoComplete: "email"
   },
   password: {
     type: "password",
     label: "Password",
-    description: "At least 12 characters; password managers fill it.",
+    hint: "At least 12 characters; password managers fill it.",
     autoComplete: "new-password",
     minLength: 12
   },
   search: {
     type: "search",
     label: "Search",
-    description: "Search key on the phone keyboard."
+    hint: "Search key on the phone keyboard."
   },
   tel: {
     type: "tel",
     label: "Phone",
-    description: "Number pad on phones; spaces, dashes and + are fine.",
+    hint: "Number pad on phones; spaces, dashes and + are fine.",
     autoComplete: "tel"
   },
   url: {
     type: "url",
     label: "Website",
-    description: "URL keyboard on phones; checks for a full address on submit.",
+    hint: "URL keyboard on phones; checks for a full address on submit.",
     autoComplete: "url"
   },
   number: {
     type: "number",
     label: "Quantity",
-    description: "A quantity from 1 to 10; the arrow keys step it by 1.",
+    hint: "A quantity from 1 to 10; the arrow keys step it by 1.",
     min: 1,
     max: 10,
     step: 1,
@@ -887,53 +888,91 @@ export default function FoundationsPage() {
               Forms
             </Heading>
 
+            {/* Base inputs: Label names a field through htmlFor and id, and hints or errors
+                are linked with aria-describedby by hand (wrappers will do this later) */}
             <Grid minItemWidth="16rem" gap="6">
-              <TextField
-                label="Email"
-                type="email"
-                name="email"
-                autoComplete="email"
-                placeholder="name@example.com"
-                description="We send the receipt here."
-              />
-              <TextField
-                label="Username"
-                name="username"
-                autoComplete="username"
-                defaultValue="ada lovelace"
-                description="Letters, numbers and dashes."
-                error="Use letters, numbers and dashes only, like ada-lovelace"
-              />
-              <TextField
-                label="Company"
-                name="company"
-                autoComplete="organization"
-                defaultValue="Analytical Engines"
-                disabled
-              />
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="sample-email">Email</Label>
+                <Input
+                  id="sample-email"
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  placeholder="name@example.com"
+                  aria-describedby="sample-email-hint"
+                />
+                <p id="sample-email-hint" className="text-sm text-muted-foreground">
+                  We send the receipt here.
+                </p>
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="sample-username">Username</Label>
+                <Input
+                  id="sample-username"
+                  name="username"
+                  autoComplete="username"
+                  defaultValue="ada lovelace"
+                  aria-invalid
+                  aria-describedby="sample-username-error"
+                />
+                <p
+                  id="sample-username-error"
+                  className="text-sm font-medium text-destructive-text"
+                >
+                  Use letters, numbers and dashes only, like ada-lovelace
+                </p>
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="sample-company" className="opacity-50">
+                  Company
+                </Label>
+                <Input
+                  id="sample-company"
+                  name="company"
+                  autoComplete="organization"
+                  defaultValue="Analytical Engines"
+                  disabled
+                />
+              </div>
             </Grid>
 
             <Heading as="h3" size="h5">
               Types
             </Heading>
             <Grid minItemWidth="16rem" gap="6">
-              {inputTypes.map((type) => (
-                <TextField
-                  key={type}
-                  name={`sample-${type}`}
-                  {...inputTypeSamples[type]}
-                />
-              ))}
+              {inputTypes.map((type) => {
+                const { label, hint, ...input } = inputTypeSamples[type];
+                return (
+                  <div key={type} className="flex flex-col gap-2">
+                    <Label htmlFor={`type-${type}`}>{label}</Label>
+                    <Input
+                      id={`type-${type}`}
+                      name={`type-${type}`}
+                      aria-describedby={`type-${type}-hint`}
+                      {...input}
+                    />
+                    <p id={`type-${type}-hint`} className="text-sm text-muted-foreground">
+                      {hint}
+                    </p>
+                  </div>
+                );
+              })}
               {/* Digits that aren't a quantity: text with a number keyboard keeps leading zeros */}
-              <TextField
-                label="Verification code"
-                name="sample-code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                pattern="[0-9]{6}"
-                description="6 digits: a text field with the number keyboard, not type=number."
-              />
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="sample-code">Verification code</Label>
+                <Input
+                  id="sample-code"
+                  name="sample-code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  pattern="[0-9]{6}"
+                  aria-describedby="sample-code-hint"
+                />
+                <p id="sample-code-hint" className="text-sm text-muted-foreground">
+                  6 digits: a text field with the number keyboard, not type=number.
+                </p>
+              </div>
             </Grid>
 
             <Heading as="h3" size="h5">
@@ -958,36 +997,49 @@ export default function FoundationsPage() {
             </Stack>
 
             <Heading as="h3" size="h5">
-              Label and Input
-            </Heading>
-            <Stack gap="2" className="max-w-xs">
-              <Label htmlFor="promo-code">Promo code</Label>
-              <Input id="promo-code" name="promo" autoComplete="off" />
-            </Stack>
-
-            <Heading as="h3" size="h5">
               Textarea
             </Heading>
             {/* Grows as you type, then scrolls; drag the corner to resize */}
             <Grid minItemWidth="16rem" gap="6">
-              <TextareaField
-                label="Message"
-                name="message"
-                maxLength={500}
-                description="Up to 500 characters. The box grows as you type."
-              />
-              <TextareaField
-                label="Feedback"
-                name="feedback"
-                defaultValue="ok"
-                error="Tell us a little more: at least 20 characters"
-              />
-              <TextareaField
-                label="Notes"
-                name="notes"
-                defaultValue="Read only for now."
-                disabled
-              />
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="sample-message">Message</Label>
+                <Textarea
+                  id="sample-message"
+                  name="message"
+                  maxLength={500}
+                  aria-describedby="sample-message-hint"
+                />
+                <p id="sample-message-hint" className="text-sm text-muted-foreground">
+                  Up to 500 characters. The box grows as you type.
+                </p>
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="sample-feedback">Feedback</Label>
+                <Textarea
+                  id="sample-feedback"
+                  name="feedback"
+                  defaultValue="ok"
+                  aria-invalid
+                  aria-describedby="sample-feedback-error"
+                />
+                <p
+                  id="sample-feedback-error"
+                  className="text-sm font-medium text-destructive-text"
+                >
+                  Tell us a little more: at least 20 characters
+                </p>
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="sample-notes" className="opacity-50">
+                  Notes
+                </Label>
+                <Textarea
+                  id="sample-notes"
+                  name="notes"
+                  defaultValue="Read only for now."
+                  disabled
+                />
+              </div>
             </Grid>
           </Stack>
         </Section>
