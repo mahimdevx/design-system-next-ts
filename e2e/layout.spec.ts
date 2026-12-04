@@ -583,3 +583,48 @@ test.describe("forms", () => {
     expect(after.border).toBe(before.border);
   });
 });
+
+test.describe("checkbox, radio and switch", () => {
+  test("work from the keyboard: Space toggles, arrows move between radios", async ({
+    page
+  }) => {
+    await page.goto("/");
+    await page.getByRole("grid").first().waitFor();
+
+    const offers = page.getByRole("checkbox", { name: "Offers" });
+    await focusInView(offers);
+    await page.keyboard.press("Space");
+    await expect(offers).toBeChecked();
+
+    // One tab stop per radio group; the arrows move the choice and skip a disabled radio
+    const standard = page.getByRole("radio", { name: "Standard" });
+    const express = page.getByRole("radio", { name: "Express" });
+    await focusInView(standard);
+    await page.keyboard.press("ArrowDown");
+    await expect(express).toBeFocused();
+    await expect(express).toBeChecked();
+    await expect(standard).not.toBeChecked();
+
+    const airplane = page.getByRole("switch", { name: "Airplane mode" });
+    await focusInView(airplane);
+    await page.keyboard.press("Space");
+    await expect(airplane).toBeChecked();
+  });
+
+  test("checked and unchecked stay different in forced colors", async ({
+    page,
+    browserName
+  }) => {
+    test.skip(browserName !== "chromium", "Only Chromium emulates forced colors");
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto("/");
+    await page.getByRole("grid").first().waitFor();
+    const fill = (name: string, role: "checkbox" | "switch") =>
+      page
+        .getByRole(role, { name })
+        .evaluate((element) => getComputedStyle(element).backgroundColor);
+
+    expect(await fill("Orders", "checkbox")).not.toBe(await fill("Offers", "checkbox"));
+    expect(await fill("Wi-Fi", "switch")).not.toBe(await fill("Airplane mode", "switch"));
+  });
+});
