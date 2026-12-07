@@ -42,6 +42,7 @@ import {
   CardHeader,
   CardTitle
 } from "@components/card";
+import { Checkbox } from "@components/checkbox";
 import { Container } from "@components/container";
 import {
   Dialog,
@@ -68,8 +69,10 @@ import {
   PopoverTitle,
   PopoverTrigger
 } from "@components/popover";
+import { Radio } from "@components/radio";
 import { Section } from "@components/section";
 import { Stack } from "@components/stack";
+import { Switch } from "@components/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/tabs";
 import { Text } from "@components/text";
 import { Textarea } from "@components/textarea";
@@ -1047,6 +1050,95 @@ export default function FoundationsPage() {
                   defaultValue="Read only for now."
                   disabled
                 />
+              </div>
+            </Grid>
+
+            <Heading as="h3" size="h5">
+              Checkbox, radio and switch
+            </Heading>
+            {/* Native inputs: a fieldset and legend name each group; labels toggle them */}
+            <Grid minItemWidth="14rem" gap="8">
+              <fieldset className="flex flex-col gap-3">
+                <legend className="mb-3 text-sm font-medium">Email me about</legend>
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id="notify-orders"
+                    name="notify"
+                    value="orders"
+                    defaultChecked
+                  />
+                  <Label htmlFor="notify-orders">Orders</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Checkbox id="notify-offers" name="notify" value="offers" />
+                  <Label htmlFor="notify-offers">Offers</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Checkbox id="notify-news" name="notify" value="news" disabled />
+                  <Label htmlFor="notify-news" className="opacity-50">
+                    News (paused)
+                  </Label>
+                </div>
+              </fieldset>
+
+              <fieldset className="flex flex-col gap-3">
+                <legend className="mb-3 text-sm font-medium">Delivery</legend>
+                <div className="flex items-center gap-2">
+                  <Radio
+                    id="delivery-standard"
+                    name="delivery"
+                    value="standard"
+                    defaultChecked
+                  />
+                  <Label htmlFor="delivery-standard">Standard</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Radio id="delivery-express" name="delivery" value="express" />
+                  <Label htmlFor="delivery-express">Express</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Radio id="delivery-pickup" name="delivery" value="pickup" disabled />
+                  <Label htmlFor="delivery-pickup" className="opacity-50">
+                    Pickup (unavailable)
+                  </Label>
+                </div>
+              </fieldset>
+
+              <fieldset className="flex flex-col gap-3">
+                <legend className="mb-3 text-sm font-medium">Settings</legend>
+                <div className="flex items-center gap-2">
+                  <Switch id="setting-wifi" name="wifi" defaultChecked />
+                  <Label htmlFor="setting-wifi">Wi-Fi</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Switch id="setting-airplane" name="airplane" />
+                  <Label htmlFor="setting-airplane">Airplane mode</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Switch id="setting-roaming" name="roaming" disabled />
+                  <Label htmlFor="setting-roaming" className="opacity-50">
+                    Roaming (locked)
+                  </Label>
+                </div>
+              </fieldset>
+
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id="accept-terms"
+                    name="terms"
+                    required
+                    aria-invalid
+                    aria-describedby="accept-terms-error"
+                  />
+                  <Label htmlFor="accept-terms">I accept the terms</Label>
+                </div>
+                <p
+                  id="accept-terms-error"
+                  className="text-sm font-medium text-destructive-text"
+                >
+                  Accept the terms to continue
+                </p>
               </div>
             </Grid>
           </Stack>
