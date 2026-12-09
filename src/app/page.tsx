@@ -71,6 +71,7 @@ import {
 } from "@components/popover";
 import { Radio } from "@components/radio";
 import { Section } from "@components/section";
+import { Select } from "@components/select";
 import { Stack } from "@components/stack";
 import { Switch } from "@components/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/tabs";
@@ -1003,6 +1004,10 @@ export default function FoundationsPage() {
                     aria-label={`Note, ${size} size`}
                     placeholder="Note"
                   />
+                  <Select size={size} aria-label={`Sort, ${size} size`}>
+                    <option>Newest first</option>
+                    <option>Price, low to high</option>
+                  </Select>
                 </Stack>
               ))}
             </Stack>
@@ -1050,6 +1055,77 @@ export default function FoundationsPage() {
                   defaultValue="Read only for now."
                   disabled
                 />
+              </div>
+            </Grid>
+
+            <Heading as="h3" size="h5">
+              Select
+            </Heading>
+            {/* Native: the browser's own list opens, the phone picker on touch screens */}
+            <Grid minItemWidth="16rem" gap="6">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="sample-country">Country</Label>
+                <Select
+                  id="sample-country"
+                  name="country"
+                  autoComplete="country"
+                  defaultValue=""
+                  aria-describedby="sample-country-hint"
+                >
+                  <option value="" disabled>
+                    Choose a country
+                  </option>
+                  <option value="CA">Canada</option>
+                  <option value="DE">Germany</option>
+                  <option value="GB">United Kingdom</option>
+                  <option value="US">United States</option>
+                </Select>
+                <p id="sample-country-hint" className="text-sm text-muted-foreground">
+                  For shipping rates and taxes.
+                </p>
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="sample-shirt-size">Shirt size</Label>
+                <Select
+                  id="sample-shirt-size"
+                  name="shirt-size"
+                  defaultValue="XXL"
+                  aria-invalid
+                  aria-describedby="sample-shirt-size-error"
+                >
+                  <option>S</option>
+                  <option>M</option>
+                  <option>L</option>
+                  <option>XXL</option>
+                </Select>
+                <p
+                  id="sample-shirt-size-error"
+                  className="text-sm font-medium text-destructive-text"
+                >
+                  XXL is sold out: choose another size
+                </p>
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="sample-timezone">Time zone</Label>
+                <Select id="sample-timezone" name="timezone" defaultValue="Europe/London">
+                  <optgroup label="Europe">
+                    <option value="Europe/London">London</option>
+                    <option value="Europe/Paris">Paris</option>
+                  </optgroup>
+                  <optgroup label="Asia">
+                    <option value="Asia/Dhaka">Dhaka</option>
+                    <option value="Asia/Tokyo">Tokyo</option>
+                  </optgroup>
+                </Select>
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="sample-currency" className="opacity-50">
+                  Currency
+                </Label>
+                <Select id="sample-currency" name="currency" defaultValue="EUR" disabled>
+                  <option value="EUR">Euro</option>
+                  <option value="USD">US dollar</option>
+                </Select>
               </div>
             </Grid>
 
