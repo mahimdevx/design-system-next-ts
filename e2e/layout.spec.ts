@@ -582,6 +582,67 @@ test.describe("forms", () => {
 
     expect(after.border).toBe(before.border);
   });
+
+  // Select: same height, start padding and text size as Input, so a column of fields lines up
+  for (const width of [1280, 360]) {
+    test(`select text lines up with input text at every size (${width}px)`, async ({
+      page
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      await page.getByRole("grid").first().waitFor();
+      const box = (locator: Locator) =>
+        locator.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return {
+            height: element.getBoundingClientRect().height,
+            padding: style.paddingInlineStart,
+            font: style.fontSize
+          };
+        });
+
+      for (const size of ["sm", "base", "lg", "xl"]) {
+        const input = await box(
+          page.getByRole("searchbox", { name: `Search, ${size} size` })
+        );
+        const select = await box(
+          page.getByRole("combobox", { name: `Sort, ${size} size` })
+        );
+
+        expect(select, size).toEqual(input);
+      }
+    });
+  }
+
+  test("the placeholder is muted until an option is chosen", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("grid").first().waitFor();
+    const color = (name: string) =>
+      page
+        .getByRole("combobox", { name, exact: true })
+        .evaluate((element) => getComputedStyle(element).color);
+    const chosen = await color("Time zone");
+    const country = page.getByRole("combobox", { name: "Country", exact: true });
+
+    expect(await color("Country")).not.toBe(chosen);
+    await country.selectOption("GB");
+    await expect(country).toHaveValue("GB");
+    // The color fades over 200ms
+    await expect.poll(() => color("Country")).toBe(chosen);
+  });
+
+  test("a focused select darkens and doubles its border, like an input", async ({
+    page
+  }) => {
+    await page.goto("/");
+    await page.getByRole("grid").first().waitFor();
+
+    const { before, after } = await focusStyle(
+      page.getByRole("combobox", { name: "Time zone" })
+    );
+
+    expect(after.border).not.toBe(before.border);
+  });
 });
 
 test.describe("checkbox, radio and switch", () => {
